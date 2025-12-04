@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Santa Clara Traffic Camera</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 1rem;
+    }
+    h1 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+    #cam-container {
+      max-width: 800px;
+    }
+    #cam {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid #ccc;
+    }
+    .note {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Santa Clara Traffic Camera – Bowers &amp; 101</h1>
+
+  <div id="cam-container">
+    <img
+      id="cam"
+      src="https://trafficcam.santaclaraca.gov/feeds/Bowers101/snap_001_c1.jpg"
+      alt="Traffic camera view"
+    />
+    <div class="note">
+      Image refreshes automatically every 10 seconds.
+    </div>
+  </div>
+
+  <script>
+    // If you actually have multiple numbered images (001, 002, 003),
+    // this will cycle through them AND bust cache so it looks "live".
+    const baseUrl = "https://trafficcam.santaclaraca.gov/feeds/Bowers101/snap_00";
+    const suffix = "_c1.jpg";
+    const img = document.getElementById("cam");
+    let index = 1;
+    const maxIndex = 3; // number of images you have (001, 002, 003)
+
+    function updateImage() {
+      const paddedIndex = String(index); // already 1-digit since we use 00X in URL
+      img.src = `${baseUrl}${paddedIndex}${suffix}?t=${Date.now()}`;
+      index = index % maxIndex + 1; // 1 → 2 → 3 → 1 ...
+    }
+
+    // refresh every 10 seconds
+    setInterval(updateImage, 10000);
+  </script>
+</body>
+</html>

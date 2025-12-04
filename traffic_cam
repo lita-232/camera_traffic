@@ -2,65 +2,130 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Santa Clara Traffic Camera</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa Clara Traffic Camera – Bowers & 101</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     body {
-      font-family: Arial, sans-serif;
       margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111827;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .wrapper {
+      max-width: 960px;
+      width: 100%;
       padding: 1rem;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #1f2937;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
     }
     h1 {
-      font-size: 1.2rem;
-      margin-bottom: 0.5rem;
+      font-size: 1.25rem;
+      margin: 0 0 0.5rem;
     }
-    #cam-container {
-      max-width: 800px;
+    .subtitle {
+      font-size: 0.875rem;
+      color: #9ca3af;
+      margin-bottom: 0.75rem;
     }
-    #cam {
+    .camera-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      background: #000;
+    }
+    .camera-container img {
+      display: block;
       width: 100%;
       height: auto;
-      display: block;
-      border: 1px solid #ccc;
     }
-    .note {
-      font-size: 0.85rem;
-      color: #666;
+    .badge {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      background: rgba(15,118,110,0.9);
+      color: #ecfdf5;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      border-radius: 999px;
+    }
+    .timestamp {
       margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      text-align: right;
     }
   </style>
 </head>
 <body>
-  <h1>Santa Clara Traffic Camera – Bowers &amp; 101</h1>
+  <div class="wrapper">
+    <div class="card">
+      <h1>Santa Clara Traffic Camera</h1>
+      <div class="subtitle">
+        Bowers &amp; US-101 &middot; Simulated live view from rotating image snapshots.
+      </div>
 
-  <div id="cam-container">
-    <img
-      id="cam"
-      src="https://trafficcam.santaclaraca.gov/feeds/Bowers101/snap_001_c1.jpg"
-      alt="Traffic camera view"
-    />
-    <div class="note">
-      Image refreshes automatically every 10 seconds.
+      <div class="camera-container">
+        <span class="badge">Live</span>
+        <img id="camera-feed"
+             src="https://trafficcam.santaclaraca.gov/feeds/Bowers101/snap_001_c1.jpg"
+             alt="Traffic camera – Bowers &amp; 101" />
+      </div>
+
+      <div id="timestamp" class="timestamp">
+        Loading latest frame…
+      </div>
     </div>
   </div>
 
   <script>
-    // If you actually have multiple numbered images (001, 002, 003),
-    // this will cycle through them AND bust cache so it looks "live".
-    const baseUrl = "https://trafficcam.santaclaraca.gov/feeds/Bowers101/snap_00";
-    const suffix = "_c1.jpg";
-    const img = document.getElementById("cam");
-    let index = 1;
-    const maxIndex = 3; // number of images you have (001, 002, 003)
+    // Base path to your camera snapshots
+    const CAMERA_BASE = "https://trafficcam.santaclaraca.gov/feeds/Bowers101/";
 
-    function updateImage() {
-      const paddedIndex = String(index); // already 1-digit since we use 00X in URL
-      img.src = `${baseUrl}${paddedIndex}${suffix}?t=${Date.now()}`;
-      index = index % maxIndex + 1; // 1 → 2 → 3 → 1 ...
+    // List of image files that make up the "video"
+    const FRAMES = [
+      "snap_001_c1.jpg",
+      "snap_002_c1.jpg",
+      "snap_003_c1.jpg"
+    ];
+
+    const imgEl = document.getElementById("camera-feed");
+    const tsEl = document.getElementById("timestamp");
+
+    let frameIndex = 0;
+    const FRAME_INTERVAL_MS = 1000;   // how fast to cycle through frames
+    const REFRESH_INTERVAL_MS = 5000; // how often to bust browser cache
+
+    function updateFrame() {
+      const filename = FRAMES[frameIndex];
+      const url = CAMERA_BASE + filename + "?t=" + Date.now(); // cache-buster
+      imgEl.src = url;
+
+      const now = new Date();
+      tsEl.textContent = "Last updated: " + now.toLocaleString();
+
+      frameIndex = (frameIndex + 1) % FRAMES.length;
     }
 
-    // refresh every 10 seconds
-    setInterval(updateImage, 10000);
+    // Cycle through frames like a looping GIF
+    setInterval(updateFrame, FRAME_INTERVAL_MS);
+
+    // Also refresh with a fresh timestamp periodically to avoid stale caching
+    setInterval(() => {
+      frameIndex = 0; // restart sequence occasionally if desired
+      updateFrame();
+    }, REFRESH_INTERVAL_MS);
+
+    // Load first frame
+    updateFrame();
   </script>
 </body>
 </html>
